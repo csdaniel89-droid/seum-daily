@@ -59,7 +59,7 @@
         const daily = await ctx.sameDay('daily');
         if (!daily) { toast('같은 날짜의 작업일보가 없습니다'); return; }
         const dd = daily.data || {};
-        d.works = (dd.works || []).filter(Boolean).slice(0, 5);
+        d.works = FORMS.daily.allWorks(dd).slice(0, 5);
         d.workers = (dd.workers || []).filter((w) => w.trade).map((w) => ({ trade: w.trade, count: w.count })).slice(0, 8);
         if (dd.weather) d.weather = dd.weather;
         drawWorks(); drawWorkers(); updAuto(); F.changed();

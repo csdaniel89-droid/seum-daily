@@ -2,7 +2,24 @@
 (function () {
   const { h, F } = UI;
 
+  // 출력 칸 배치: 직종 줄에 적은 작업내용은 같은 줄에, '그 밖의 작업 내용'은 남는 줄에 차례로
+  function slots(d) {
+    const out = Array(27).fill(null);
+    const ws = (d.workers || []).filter((w) => w.trade || w.count || w.work).slice(0, 26);
+    ws.forEach((w, i) => { if (w.work && w.work.trim()) out[i] = w.work.trim(); });
+    const extra = d.works || [];
+    // 직종 줄에 작업내용을 하나라도 적었으면, 그 밖의 내용은 마지막 직종 줄 아래부터 (다른 직종 줄에 섞이지 않게)
+    const start = out.some((x) => x !== null) ? ws.length : 0;
+    let k = 0;
+    for (let i = start; i < 27 && k < extra.length; i++) if (out[i] === null) out[i] = extra[k++];
+    for (let i = 0; i < 27 && k < extra.length; i++) if (out[i] === null) out[i] = extra[k++]; // 칸이 모자랄 때만
+    return { rows: out, overflow: extra.length - k };
+  }
+  // 작업내용 전체 (안전일지로 가져갈 때 등)
+  const allWorks = (d) => (d.workers || []).map((w) => (w.work || '').trim()).filter(Boolean).concat((d.works || []).filter((x) => x && x.trim()));
+
   FORMS.daily = {
+    allWorks, slots,
     type: 'daily', name: '작업일보', icon: '📋', freq: '매일', oncePerDay: true, needsTotals: true,
     desc: '출력인원·작업내용·장비·자재',
 
@@ -13,7 +30,7 @@
     fromPrev(p, ctx) {
       const d = this.blank(ctx);
       d.writer = p.writer || d.writer;
-      d.workers = (p.workers || []).map((w) => ({ trade: w.trade, count: w.count }));
+      d.workers = (p.workers || []).map((w) => ({ trade: w.trade, count: w.count, work: w.work || '' }));
       d.works = (p.works || []).slice();
       d.equip = (p.equip || []).map((e) => ({ name: e.name, spec: e.spec, today: e.today }));
       return d;
@@ -21,7 +38,7 @@
     title(doc) {
       const d = doc.data || {};
       const tot = (d.workers || []).reduce((a, w) => a + P.num(w.count), 0);
-      return `출력 ${tot}명 · ${(d.works || []).filter(Boolean)[0] || ''}`;
+      return `출력 ${tot}명 · ${allWorks(d)[0] || ''}`;
     },
 
     editor(doc, ctx) {
@@ -35,17 +52,19 @@
         F.datalist('dl-trades', trades.concat(ctx.history.trades || [])),
         F.datalist('dl-equip', (ctx.history.equip || []).concat((info.equipList || []).map((s) => s.split('|')[0]))),
         F.datalist('dl-mats', ctx.history.mats || []),
+        F.datalist('dl-dwork', ctx.history.works || []),
         F.section('기본', [
           F.row(F.text(d, 'writer', '작성자'), null),
           F.chips(d, 'weather', '날씨', WEATHER, { custom: true }),
         ]),
-        F.section(h('span', null, '출력 내용 (직종·인원) · 합계 ', sum), [
+        F.section(h('span', null, '출력 내용 · 작업 내용 · 합계 ', sum), [
           F.table(d, 'workers', '', [
             { key: 'trade', label: '직종', list: 'dl-trades' },
             { key: 'count', label: '인원', type: 'step' },
-          ], { max: 26, addText: '직종 추가', quick: trades, onChange: upd, hint: '누계는 지난 작업일보를 합산해 자동 계산됩니다' }),
+            { key: 'work', label: '작업내용', full: true, list: 'dl-dwork', placeholder: '작업내용 (예: 기초 거푸집 설치)' },
+          ], { max: 26, addText: '직종 추가', quick: trades, onChange: upd, hint: '직종 아래 칸에 적은 작업내용은 출력할 때 그 직종과 같은 줄에 들어갑니다. 누계는 지난 작업일보를 합산해 자동 계산됩니다.' }),
         ]),
-        F.section('오늘 작업 내용', [F.lines(d, 'works', '', { max: 27, rows: 6, placeholder: '현장관리\n가설울타리 설치작업\n…' })]),
+        F.section('그 밖의 작업 내용', [F.lines(d, 'works', '', { rows: 3, placeholder: '직종과 관계없는 내용만 적으세요\n예) 레미콘 타설 검측 (감리 입회)', hint: '직종 줄의 작업내용 다음 빈 줄부터 차례로 출력됩니다' })], { open: (d.works || []).length > 0 }),
         F.section('장비 사용 현황', [
           F.table(d, 'equip', '', [
             { key: 'name', label: '장비명', list: 'dl-equip' },
@@ -65,10 +84,11 @@
     },
 
     history(docs) {
-      const H = { trades: [], equip: [], mats: [] };
+      const H = { trades: [], equip: [], mats: [], works: [] };
       docs.forEach((x) => {
         const d = x.data || {};
-        (d.workers || []).forEach((w) => w.trade && H.trades.push(w.trade));
+        (d.workers || []).forEach((w) => { w.trade && H.trades.push(w.trade); w.work && H.works.push(w.work.trim()); });
+        (d.works || []).forEach((x) => x && x.trim() && H.works.push(x.trim()));
         (d.equip || []).forEach((e) => e.name && H.equip.push(e.name));
         (d.mats || []).forEach((m) => m.name && H.mats.push(m.name));
       });
@@ -80,8 +100,8 @@
       const T = ctx.totals || { workers: {}, equip: {}, mats: {} };
       const base = info.base || {};
       const cum = (map, bmap, key, today) => P.num((bmap || {})[key]) + P.num((map || {})[key]) + P.num(today);
-      const workers = (d.workers || []).filter((w) => w.trade || w.count);
-      const works = d.works || [];
+      const workers = (d.workers || []).filter((w) => w.trade || w.count || w.work);
+      const works = slots(d).rows;
       const equip = (d.equip || []).filter((e) => e.name);
       const mats = (d.mats || []).filter((m) => m.name);
       let sumToday = 0, sumCum = 0;
@@ -90,7 +110,7 @@
         if (!w) return '<td></td><td></td><td></td>';
         const c = cum(T.workers, base.workers, (w.trade || '').trim(), w.count);
         sumToday += P.num(w.count); sumCum += c;
-        return `<td class="c">${P.t(w.trade)}</td><td class="r">${P.n(w.count)}</td><td class="r">${P.n(c)}</td>`;
+        return `<td class="c">${P.t(w.trade)}</td><td class="r">${P.n(w.count)}</td><td class="r">${w.trade ? P.n(c) : ''}</td>`;
       };
       let rows = '';
       for (let i = 0; i < 26; i++) rows += `<tr class="rw">${wRow(i)}<td colspan="9" class="c">${P.t(works[i])}</td></tr>`;

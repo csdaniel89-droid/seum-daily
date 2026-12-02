@@ -270,7 +270,7 @@
       const render = () => {
         box.innerHTML = '';
         o[k].forEach((row, i) => {
-          const r = h('div', { class: 'row-item' + (opt.wrapFirst ? ' wrapfirst' : '') });
+          const r = h('div', { class: 'row-item' + (opt.wrapFirst ? ' wrapfirst' : '') + (cols.some((c) => c.full) ? ' haswide' : '') });
           cols.forEach((c) => {
             if (c.type === 'step') {
               const inp = h('input', { class: 'inp num', inputmode: 'decimal', value: row[c.key] == null ? '' : row[c.key], placeholder: c.placeholder || '0', oninput: (e) => { row[c.key] = e.target.value; F.changed(); opt.onChange && opt.onChange(); } });
@@ -280,7 +280,7 @@
                 h('button', { type: 'button', class: 'sbtn', onclick: () => step(1) }, '+')));
             } else {
               r.appendChild(h('input', {
-                class: 'inp' + (c.type === 'num' ? ' num' : ''), style: { flex: c.flex || '1 1 0' }, value: row[c.key] == null ? '' : row[c.key],
+                class: 'inp' + (c.type === 'num' ? ' num' : '') + (c.full ? ' full' : ''), style: c.full ? null : { flex: c.flex || '1 1 0' }, value: row[c.key] == null ? '' : row[c.key],
                 placeholder: c.placeholder || c.label, list: c.list || null, inputmode: c.type === 'num' ? 'decimal' : null,
                 oninput: (e) => { row[c.key] = e.target.value; F.changed(); opt.onChange && opt.onChange(); },
               }));
@@ -299,7 +299,7 @@
       }, typeof q === 'object' ? q.label : q))) : null;
       const el = h('div', { class: 'field' },
         h('span', { class: 'lbl' }, label, ' ', cnt),
-        cols.length > 1 && !opt.wrapFirst ? h('div', { class: 'row-head' }, cols.map((c) => h('span', { style: { flex: c.type === 'step' ? '0 0 128px' : c.flex || '1 1 0' } }, c.label)), h('span', { style: { width: '34px' } })) : null,
+        cols.length > 1 && !opt.wrapFirst ? h('div', { class: 'row-head' + (cols.some((c) => c.full) ? ' haswide' : '') }, cols.map((c) => h('span', { class: c.full ? 'full' : null, style: c.full ? null : { flex: c.type === 'step' ? '0 0 128px' : c.flex || '1 1 0' } }, c.label)), h('span', { style: { width: '34px' } })) : null,
         box, quick,
         h('button', { type: 'button', class: 'btn sm addbtn', onclick: () => addRow() }, '+ ' + (opt.addText || '줄 추가')),
         opt.hint ? h('span', { class: 'hint' }, opt.hint) : null);

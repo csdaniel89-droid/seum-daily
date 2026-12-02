@@ -129,6 +129,15 @@ textarea.inp { resize: vertical; line-height: 1.5; }
 .row-head { display: flex; gap: 6px; font-size: 12px; color: var(--muted); padding: 0 2px; }
 .row-item { display: flex; gap: 6px; align-items: center; }
 .row-item .inp { min-width: 0; padding: 8px; }
+/* 직종 줄 아래에 작업내용 칸 (휴대폰: 두 줄 / PC: 한 줄) */
+.row-item.haswide { flex-wrap: wrap; border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
+.row-item.haswide > .inp.full { order: 5; flex: 1 1 100%; background: #f8f9fc; font-size: 15px; }
+.row-head.haswide > .full { display: none; }
+@media (min-width: 700px) {
+  .row-item.haswide { flex-wrap: nowrap; border-bottom: 0; padding-bottom: 0; }
+  .row-item.haswide > .inp.full { order: 0; flex: 2.2 1 0; background: #fff; }
+  .row-head.haswide > .full { display: block; flex: 2.2 1 0; }
+}
 .row-item.wrapfirst { flex-wrap: wrap; border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
 .row-item.wrapfirst > .inp:first-child { flex: 1 1 100% !important; font-weight: 700; }
 .xbtn { width: 34px; height: 38px; flex: 0 0 34px; border: 0; background: #f1f2f6; border-radius: 8px; color: var(--muted); font-size: 20px; cursor: pointer; }
