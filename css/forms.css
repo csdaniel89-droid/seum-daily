@@ -1,0 +1,137 @@
+/* ===== 출력 양식 (A4) ===== */
+@page { size: A4; margin: 0; }
+.pages { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.page {
+  width: 210mm; height: 297mm; background: #fff; color: #000; box-sizing: border-box; padding: 10mm 12mm;
+  overflow: hidden; position: relative; box-shadow: 0 2px 12px rgba(0, 0, 0, .35);
+  font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 9.5pt; line-height: 1.25; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.page table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.page td, .page th { border: 1px solid #000; padding: 0 3px; overflow: hidden; white-space: nowrap; vertical-align: middle; font-weight: normal; }
+.page .c { text-align: center; } .page .l { text-align: left; } .page .r { text-align: right; }
+.page .b { font-weight: bold; } .page .sm { font-size: 8pt; } .page .xs { font-size: 7.5pt; }
+.page .wrap { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.page .top { vertical-align: top; padding-top: 1.5mm; }
+.page .vert { line-height: 1.15; }
+.page .nob { border: 0 !important; }
+.page .nob-t { border-top: 0 !important; } .page .nob-b { border-bottom: 0 !important; }
+.page .nob-tb { border-top: 0 !important; border-bottom: 0 !important; }
+.page .nob-l { border-left: 0 !important; } .page .nob-r { border-right: 0 !important; }
+.page td.last { border-bottom: 1px solid #000 !important; }
+.page img.sig { max-width: 100%; max-height: 100%; object-fit: contain; vertical-align: middle; }
+.page img.ph-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.page img.mini { max-height: 8mm; max-width: 95%; }
+.foot-co { text-align: right; font-weight: bold; font-size: 9pt; margin-top: 2mm; padding-right: 4mm; }
+.foot-mid { text-align: center; font-size: 10pt; margin-top: 3mm; letter-spacing: 1px; }
+.signcell { position: relative; display: flex; align-items: center; justify-content: center; }
+.signcell .nm { font-size: 8pt; }
+.signcell img.sig { position: absolute; right: 4%; top: 4%; max-height: 92%; max-width: 70%; }
+
+/* 1. 작업일보 */
+.daily-title { text-align: center; font-size: 21pt; font-weight: bold; border-top: 1.3px solid #000; height: 13mm; line-height: 13mm; }
+table.daily tr.r2 { height: 8mm; }
+table.daily tr.rh { height: 6.2mm; }
+table.daily tr.rw { height: 5.3mm; }
+table.daily tr.rw td { font-size: 8.5pt; }
+table.daily td.note { vertical-align: top; white-space: normal; word-break: keep-all; padding: 2mm; font-size: 9pt; }
+
+/* 2. 안전관리업무일지 */
+table.safety tr.s1 { height: 12mm; } table.safety tr.s2 { height: 10mm; } table.safety tr.s3 { height: 9mm; }
+table.safety tr.rh { height: 7mm; } table.safety tr.sp { height: 46mm; } table.safety tr.rw { height: 5.95mm; }
+table.safety td.title { font-size: 15pt; font-weight: bold; text-decoration: underline; text-underline-offset: 3px; text-align: center; }
+table.safety td.ph { padding: 1mm; }
+table.safety .phd { height: 43mm; }
+table.safety .signcell { height: 18mm; }
+table.safety td.l { padding-left: 2mm; }
+table.safety td.ckit { font-size: 7.3pt; white-space: normal; line-height: 1.1; padding: 0 1mm; }
+
+/* 3. 작업장순회점검일지 */
+table.patrol tr.p1 { height: 8mm; } table.patrol tr.p3 { height: 7mm; } table.patrol tr.p6 { height: 6.5mm; }
+table.patrol tr.p7 { height: 5.5mm; } table.patrol tr.pi { height: 4.7mm; } table.patrol tr.pi2 { height: 7.6mm; }
+table.patrol .title2 { font-size: 14pt; font-weight: bold; letter-spacing: 2px; }
+table.patrol .title3 { font-size: 12.5pt; font-weight: bold; }
+table.patrol td.sub { font-size: 7.3pt; }
+table.patrol td.pk { font-size: 11pt; }
+table.patrol td.catc { white-space: normal; word-break: keep-all; font-size: 8.5pt; line-height: 1.3; }
+table.patrol td.l.b { font-size: 8.3pt; }
+table.patrol .signcell { height: 13mm; }
+table.patrol tr.p3 td img.sig { max-height: 12.5mm; }
+
+/* 4. TBM */
+.p-tbm { padding: 14mm 16mm; font-size: 10pt; }
+.p-tbm td, .p-tbm th { border-color: #2a3f6b; }
+.p-tbm th { background: #dbe4f0; font-weight: bold; text-align: center; }
+.tbm-title { text-align: center; font-size: 20pt; border-top: 2px solid #2a3f6b; border-bottom: 1px solid #2a3f6b; padding: 2.5mm 0; margin-bottom: 7mm; }
+.tbm-title b { font-family: Arial, 'Malgun Gothic', sans-serif; font-weight: 900; letter-spacing: -.5px; }
+.tbm1 tr { height: 7.5mm; } .tbm1 td.it { font-style: italic; }
+.tbm-h { font-weight: bold; margin: 5mm 0 1.5mm; font-size: 10.5pt; }
+.tbm2 tr { height: 8.5mm; } .tbm2 td.tlbl { background: #eef2f8; }
+.tbm3 tr { height: 9mm; } .tbm3 .mk { color: #c0392b; }
+.tbm2 th, .tbm3 th, .tbm4 th { height: 7mm; }
+.tbm-leader { text-align: right; margin: 3mm 0 1mm; font-weight: bold; }
+.tbm-leader .w { display: inline-block; min-width: 20mm; text-align: center; font-weight: normal; }
+.tbm-leader .sg { position: relative; display: inline-block; padding-left: 14mm; }
+.tbm-leader img.lead { position: absolute; right: 9mm; top: -5mm; max-height: 12mm; max-width: 30mm; }
+.tbm4 tr.tr4 { height: 9.5mm; }
+.tbm4 td { border-left: 1px solid #2a3f6b; }
+.tbm-photo-title { text-align: center; font-size: 18pt; font-weight: bold; margin: 6mm 0 8mm; }
+.tbm-ph { height: 112mm; border: 1px solid #2a3f6b; margin-bottom: 8mm; padding: 2mm; }
+
+/* 5. 보호구지급대장 */
+.p-ppe { padding: 12mm 14mm; font-size: 9.5pt; }
+.ppe-top { display: flex; align-items: flex-end; gap: 4mm; margin-bottom: 2mm; }
+.ppe-tl { flex: 1; }
+.ppe-title { font-size: 17pt; font-weight: bold; text-align: center; margin-bottom: 5mm; }
+.ppe-site { font-weight: bold; font-size: 10.5pt; padding-left: 2mm; }
+table.ppe-appr { width: 58mm; }
+table.ppe-appr td { height: 6mm; } table.ppe-appr tr.sg td { height: 14mm; } table.ppe-appr td.v { width: 8mm; }
+table.ppe th { font-weight: bold; text-align: center; white-space: normal; line-height: 1.2; }
+table.ppe tr.pr { height: 10.5mm; }
+table.ppe td.sm { white-space: normal; line-height: 1.45; }
+td.qs { padding: 1.5mm 4mm !important; white-space: normal !important; }
+.pq { display: flex; justify-content: space-between; gap: 4mm; line-height: 1.8; }
+.pq .pa { text-align: right; white-space: nowrap; }
+td.band { background: #fbe1e1; font-weight: bold; height: 7mm; }
+td.rulez { white-space: normal !important; padding: 1.5mm 4mm !important; line-height: 1.6; }
+td.nopad { padding: 0 !important; border: 0 !important; }
+table.gear { margin: 0; } table.gear tr { height: 8mm; } table.gear tr.gs { height: 11mm; }
+.circ { border: 1.3px solid #000; border-radius: 50%; padding: 0 3px; }
+.uw { display: inline-block; min-width: 16mm; border-bottom: 1px solid #000; text-align: center; }
+.uw.s { min-width: 8mm; }
+.ppe-date { text-align: center; font-weight: bold; margin: 7mm 0 5mm; font-size: 10.5pt; }
+.ppe-pledge { text-align: center; font-weight: bold; font-size: 10pt; }
+.ppe-signer { text-align: right; font-weight: bold; margin-top: 7mm; font-size: 10.5pt; padding-right: 2mm; }
+.ppe-signer .nm { display: inline-block; min-width: 30mm; text-align: center; }
+.ppe-signer .sg { position: relative; padding-left: 16mm; }
+.ppe-signer img.lead { position: absolute; right: 6mm; top: -6mm; max-height: 13mm; max-width: 32mm; }
+
+/* 6. 안전교육 사진대지 */
+.p-edu { padding: 10mm 12mm 8mm 16mm; }
+.edu-top { position: relative; height: 31mm; }
+.edu-title { text-align: center; font-size: 18pt; letter-spacing: 1mm; padding-top: 3mm; }
+table.edu-appr { position: absolute; right: 0; top: 9mm; width: 52mm; }
+table.edu-appr td { height: 6mm; font-size: 8.5pt; } table.edu-appr tr.sg td { height: 15mm; } table.edu-appr td.v { width: 7mm; }
+.edu-site { font-size: 8.5pt; margin: 2mm 0 2.5mm; }
+table.edu td.edu-ph { padding: 2mm; }
+table.edu tr.ec { height: 10mm; } table.edu tr.er { height: 7mm; }
+table.edu .big { font-size: 13pt; font-weight: bold; } table.edu .bigb { font-size: 12pt; font-weight: bold; }
+.edu-gap { height: 6mm; }
+
+/* 7. 회의록 */
+.p-meeting { padding: 12mm 13mm 8mm; }
+table.mt { border: 2px solid #000; }
+table.mt tr.m1 { height: 14mm; } table.mt tr.m2 { height: 9mm; } table.mt tr.mp { height: 8.5mm; }
+table.mt tr.m3 { height: 11mm; } table.mt tr.mr { height: 7mm; }
+table.mt .mtitle { font-size: 22pt; position: relative; }
+table.mt .mlogo { position: absolute; right: 2mm; top: 1.5mm; height: 11mm; }
+table.mt tr.hl td { background: #ffff00; }
+
+@media print {
+  html, body, body.printing { background: #fff !important; }
+  .no-print, .topbar, .bottombar, #toasts, .overlay, .loading { display: none !important; }
+  .pages-wrap { padding: 0 !important; }
+  .pages { zoom: 1 !important; display: block; }
+  .page { box-shadow: none; margin: 0; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+}
