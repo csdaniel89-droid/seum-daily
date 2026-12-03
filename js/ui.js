@@ -293,7 +293,7 @@
         cnt.classList.toggle('over', !!opt.max && o[k].length > opt.max);
       };
       render();
-      const addRow = (vals) => { o[k].push(Object.assign({}, vals || {})); render(); F.changed(); const ins = box.querySelectorAll('.row-item:last-child input'); if (ins[0] && !vals) ins[0].focus(); };
+      const addRow = (vals) => { o[k].push(Object.assign({}, vals || {})); render(); F.changed(); opt.onChange && opt.onChange(); const ins = box.querySelectorAll('.row-item:last-child input'); if (ins[0] && !vals) ins[0].focus(); };
       const quick = opt.quick && opt.quick.length ? h('div', { class: 'chips quick' }, h('span', { class: 'qlbl' }, '빠른추가'), opt.quick.map((q) => h('button', {
         type: 'button', class: 'chip sm', onclick: () => addRow(typeof q === 'object' ? q.vals : { [cols[0].key]: q }),
       }, typeof q === 'object' ? q.label : q))) : null;

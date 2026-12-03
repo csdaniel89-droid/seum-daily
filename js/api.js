@@ -98,7 +98,7 @@
     throw new Error('접속 코드가 올바르지 않습니다');
   }
   const wait = (v) => new Promise((res) => setTimeout(() => res(v), 60));
-  const num = (v) => { const n = parseFloat(String(v == null ? '' : v).trim()); return isFinite(n) ? n : 0; };
+  const num = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '').trim()); return isFinite(n) ? n : 0; };
   const strip = (d, full) => { const o = Object.assign({}, d); if (!full) o.data = null; return o; };
 
   const Local = {
@@ -183,9 +183,10 @@
     async totals(siteId, before) {
       const a = auth();
       const site = a.role === 'site' ? a.sid : siteId;
-      const out = { workers: {}, equip: {}, mats: {}, safetyHours: 0 };
-      const add = (o, k, v) => { if (k) o[k] = (o[k] || 0) + num(v); };
-      a.db.docs.filter((d) => d.site_id === site && d.doc_date < before).forEach((d) => {
+      const out = { workers: {}, equip: {}, mats: {}, safetyHours: 0, order: { workers: [], equip: [], mats: [] } };
+      const add = (o, k, v) => { if (k) { if (!(k in o)) out.order[o === out.workers ? 'workers' : o === out.equip ? 'equip' : 'mats'].push(k); o[k] = (o[k] || 0) + num(v); } };
+      a.db.docs.filter((d) => d.site_id === site && d.doc_date < before)
+        .sort((x, y) => (x.doc_date + x.created_at).localeCompare(y.doc_date + y.created_at)).forEach((d) => {
         if (d.type === 'daily') {
           (d.data.workers || []).forEach((w) => add(out.workers, (w.trade || '').trim(), w.count));
           (d.data.equip || []).forEach((e) => (e.name || '').trim() && add(out.equip, e.name.trim() + '|' + (e.spec || '').trim(), e.today));

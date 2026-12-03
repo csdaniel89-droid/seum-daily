@@ -110,4 +110,8 @@ img/                    로고·아이콘
 supabase/setup.sql      ★ 서버 설정 (SQL Editor 에 붙여넣기)
 ```
 
-수정 후 다시 올렸는데 휴대폰에 예전 화면이 보이면 `index.html` 안의 `?v=1` 을 `?v=2` 로 모두 바꿔 올리면 새로 불러옵니다.
+## 고친 파일을 다시 올릴 때
+
+1. GitHub 저장소 → **Add file → Upload files** → `seum-daily-app` 폴더 안의 항목 전부를 끌어다 놓기 → **Commit changes**
+2. `supabase/setup.sql` 도 바뀐 경우에는 Supabase **SQL Editor** 에 다시 붙여넣고 **Run** (기존 데이터는 그대로 남습니다)
+3. 앱은 열 때 새 버전이 있으면 스스로 한 번 새로고침합니다. 그래도 예전 화면이면 PC는 **Ctrl+F5**, 휴대폰은 앱(브라우저)을 완전히 닫았다 다시 여세요.

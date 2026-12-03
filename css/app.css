@@ -122,6 +122,9 @@ textarea.inp { resize: vertical; line-height: 1.5; }
 .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
 .chip.sm { padding: 4px 10px; min-height: 32px; font-size: 13px; }
 .chip.dis { opacity: .45; }
+.prevbox { display: flex; flex-direction: column; gap: 6px; background: var(--brand-l); border-radius: 10px; padding: 10px; }
+.prevbox:empty { display: none; }
+.chip.prev { background: #fff; border-color: #b9c1f0; color: var(--brand-d); }
 .chip-inp { width: 110px; min-height: 38px; border-radius: 20px; font-size: 14px; }
 .chip-inp.on { border-color: var(--brand); outline: 2px solid var(--brand); }
 .quick { margin-top: 2px; } .qlbl { font-size: 12px; color: var(--muted); margin-right: 2px; }

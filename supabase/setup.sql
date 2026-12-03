@@ -44,9 +44,10 @@ alter table docs         enable row level security;
 revoke all on app_settings, sites, docs from anon, authenticated;
 
 -- ---------- 내부 도우미 ----------
+-- 앞쪽 숫자만 읽기 (예: '210M2' → 210, '1,200' → 1200)
 create or replace function _num(t text) returns numeric
 language sql immutable as $$
-  select case when t ~ '^\s*-?[0-9]+(\.[0-9]+)?\s*$' then trim(t)::numeric else 0 end
+  select coalesce(nullif(substring(replace(coalesce(t, ''), ',', '') from '^\s*(-?[0-9]+(?:\.[0-9]+)?)'), '')::numeric, 0)
 $$;
 
 -- 코드 확인: role = 'hq' | 'site' | null
@@ -257,7 +258,24 @@ begin
          where d.site_id = v_site and d.type = 'daily' and d.doc_date < p_before
            and coalesce(trim(m->>'name'), '') <> '' group by 1) t), '{}'::jsonb),
     'safetyHours', coalesce((select sum(_num(d.data->>'todayHours')) from docs d
-         where d.site_id = v_site and d.type = 'safety' and d.doc_date < p_before), 0)
+         where d.site_id = v_site and d.type = 'safety' and d.doc_date < p_before), 0),
+    -- 처음 나온 순서 (출력할 때 엑셀처럼 공정 순서 유지)
+    'order', jsonb_build_object(
+      'workers', coalesce((select jsonb_agg(k order by o) from (
+          select trim(w.v->>'trade') k, min(d.doc_date::text || lpad(w.i::text, 4, '0')) o
+            from docs d, jsonb_array_elements(coalesce(d.data->'workers', '[]'::jsonb)) with ordinality w(v, i)
+           where d.site_id = v_site and d.type = 'daily' and d.doc_date < p_before
+             and coalesce(trim(w.v->>'trade'), '') <> '' group by 1) t), '[]'::jsonb),
+      'equip', coalesce((select jsonb_agg(k order by o) from (
+          select trim(e.v->>'name') || '|' || trim(coalesce(e.v->>'spec', '')) k, min(d.doc_date::text || lpad(e.i::text, 4, '0')) o
+            from docs d, jsonb_array_elements(coalesce(d.data->'equip', '[]'::jsonb)) with ordinality e(v, i)
+           where d.site_id = v_site and d.type = 'daily' and d.doc_date < p_before
+             and coalesce(trim(e.v->>'name'), '') <> '' group by 1) t), '[]'::jsonb),
+      'mats', coalesce((select jsonb_agg(k order by o) from (
+          select trim(m.v->>'name') || '|' || trim(coalesce(m.v->>'spec', '')) k, min(d.doc_date::text || lpad(m.i::text, 4, '0')) o
+            from docs d, jsonb_array_elements(coalesce(d.data->'mats', '[]'::jsonb)) with ordinality m(v, i)
+           where d.site_id = v_site and d.type = 'daily' and d.doc_date < p_before
+             and coalesce(trim(m.v->>'name'), '') <> '' group by 1) t), '[]'::jsonb))
   );
 end $$;
 

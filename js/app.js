@@ -537,4 +537,18 @@
   }
   window.addEventListener('hashchange', route);
   route();
+
+  // 새 버전 확인: 인터넷 주소의 화면 파일이 바뀌었으면 한 번 새로고침 (휴대폰에 예전 화면이 남는 것 방지)
+  (function checkUpdate() {
+    const me = document.querySelector('script[src*="js/app.js"]');
+    const cur = me && (me.getAttribute('src').match(/v=(\d+)/) || [])[1];
+    if (!cur || location.protocol === 'file:') return;
+    fetch(location.pathname, { cache: 'reload' }).then((r) => r.text()).then((t) => {
+      const m = t.match(/js\/app\.js\?v=(\d+)/);
+      if (m && m[1] !== cur && sessionStorage.getItem('seum_reloaded') !== m[1]) {
+        sessionStorage.setItem('seum_reloaded', m[1]);
+        location.reload();
+      }
+    }).catch(() => {});
+  })();
 })();
