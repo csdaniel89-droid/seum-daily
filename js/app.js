@@ -275,7 +275,8 @@
     }
 
     // 임시저장 (휴대폰 전화·화면 꺼짐 대비)
-    const dkey = `draft:${siteId}:${type}:${doc.id || 'new:' + doc.doc_date}`;
+    const keyOf = () => `draft:${siteId}:${type}:${doc.id || 'new:' + doc.doc_date}`;
+    let dkey = keyOf();
     let dirty = false, tmr = null;
     const saved = h('span', { class: 'saved-ind' }, isNew ? '새 서류' : '저장됨');
     F.onChange = () => {
@@ -291,15 +292,47 @@
       }
     } catch (e) {}
 
+    // 날짜 바꾸기: 저장한 서류는 그대로 두고 그 날짜 서류를 열거나 새로 작성 (덮어쓰기 방지)
+    const setDate = (v) => {
+      if (!doc.id) { try { localStorage.removeItem(dkey); } catch (e) {} }
+      doc.doc_date = v; dateInp.value = v; wd.textContent = D.wd(v) + '요일';
+      if (!doc.id) dkey = keyOf();
+      F.changed();
+    };
+    const sameDateDoc = async (v) => (f.oncePerDay ? (await API.docs({ site: siteId, type, from: v, to: v })).find((x) => x.id !== doc.id) : null);
     const dateInp = h('input', {
       type: 'date', class: 'inp date', value: doc.doc_date,
       onchange: async (e) => {
-        const v = e.target.value; if (!v) return;
-        if (f.oncePerDay) {
-          const ex = await API.docs({ site: siteId, type, from: v, to: v });
-          if (ex.some((x) => x.id !== doc.id)) { toast(`${D.short(v)} ${f.name}가 이미 있습니다`, 'err'); e.target.value = doc.doc_date; return; }
-        }
-        doc.doc_date = v; wd.textContent = D.wd(v) + '요일'; F.changed();
+        const v = e.target.value; const cur = doc.doc_date;
+        e.target.value = cur; // 결정할 때까지 원래 날짜로 둠
+        if (!v || v === cur) return;
+        try {
+          const ex = await sameDateDoc(v);
+          if (!doc.id) {
+            // 아직 한 번도 저장 안 한 새 서류 → 이 서류의 날짜만 바꿈
+            if (ex) {
+              if (await confirmBox(`${D.short(v)} ${f.name}가 이미 있습니다.\n그 서류를 열까요?${dirty ? '\n(지금 입력하던 내용은 이 휴대폰에 임시저장됩니다)' : ''}`, '열기')) { dirty = false; go(`#/edit/${siteId}/${type}/${ex.id}`); }
+              return;
+            }
+            setDate(v); return;
+          }
+          // 이미 저장한 서류 → 기본은 '그 날짜 서류로 이동' (이 서류는 그대로 보존)
+          const choice = await modal({
+            title: `${D.short(v)}로 날짜 변경`, stack: true,
+            body: h('div', { class: 'pre' }, `지금 서류(${D.short(cur)})는 그대로 두고 ${D.short(v)} ${f.name}를 ${ex ? '엽니다' : '새로 작성합니다'}.` + (dirty ? '\n저장하지 않은 내용은 먼저 저장합니다.' : '')),
+            buttons: [
+              { text: dirty ? `저장하고 ${D.short(v)}로 이동` : `${D.short(v)} ${ex ? '서류 열기' : '새로 작성'}`, value: 'go', primary: true },
+              ex ? null : { text: `이 서류의 날짜를 ${D.short(v)}로 옮기기 (날짜를 잘못 넣었을 때)`, value: 'move' },
+              { text: '취소', value: null },
+            ].filter(Boolean),
+          });
+          if (choice === 'go') {
+            if (dirty && !(await save(false))) return;
+            dirty = false; go(ex ? `#/edit/${siteId}/${type}/${ex.id}` : `#/edit/${siteId}/${type}/new?date=${v}`);
+          } else if (choice === 'move') {
+            setDate(v); toast(`날짜를 ${D.short(v)}로 바꿨습니다. [저장]을 눌러야 반영됩니다`);
+          }
+        } catch (err) { toast(err.message || String(err), 'err'); }
       },
     });
     const wd = h('span', { class: 'dwd' }, D.wd(doc.doc_date) + '요일');
@@ -320,14 +353,19 @@
       try {
         if (f.beforeSave) f.beforeSave(doc, ctx);
         doc.title = f.title(doc).slice(0, 200);
+        if (f.oncePerDay) {
+          const ex = await sameDateDoc(doc.doc_date);
+          if (ex) { toast(`${D.short(doc.doc_date)} ${f.name}가 이미 있어 저장하지 않았습니다. 날짜를 확인해 주세요`, 'err'); return false; }
+        }
         const r = await busy('저장 중…', () => API.saveDoc({ id: doc.id, site_id: siteId, type, doc_date: doc.doc_date, title: doc.title, data: doc.data }));
         clearTimeout(tmr); localStorage.removeItem(dkey);
-        dirty = false; doc.id = r.id; doc.updated_at = r.updated_at;
+        dirty = false; doc.id = r.id; doc.updated_at = r.updated_at; dkey = keyOf();
         saved.textContent = '저장됨'; saved.className = 'saved-ind';
-        toast('저장했습니다', 'ok');
+        toast(`${D.short(doc.doc_date)} 저장했습니다`, 'ok');
         if (thenPrint) go(`#/print?ids=${r.id}`);
-        else if (isNew) history.replaceState(null, '', `#/edit/${siteId}/${type}/${r.id}`);
-      } catch (e) {}
+        else history.replaceState(null, '', `#/edit/${siteId}/${type}/${r.id}`);
+        return true;
+      } catch (e) { return false; }
     }
     async function del() {
       if (!(await confirmBox(`이 ${f.name}를 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`, '삭제', true))) return;

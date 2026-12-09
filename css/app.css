@@ -214,6 +214,8 @@ textarea.inp { resize: vertical; line-height: 1.5; }
 .modal-body { padding: 10px 18px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 .modal-btns { display: flex; gap: 8px; padding: 12px 18px 16px; justify-content: flex-end; }
 .modal-btns .btn { flex: 1; }
+.modal-btns.stack { flex-direction: column; }
+.modal-btns.stack .btn { white-space: normal; }
 .loading { position: fixed; inset: 0; z-index: 400; background: rgba(255, 255, 255, .7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .spinner { width: 38px; height: 38px; border: 4px solid var(--brand-l); border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
 .loading-text { font-weight: 700; color: var(--brand-d); }

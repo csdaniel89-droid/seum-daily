@@ -37,14 +37,14 @@
     setTimeout(() => t.classList.add('out'), 2600);
     setTimeout(() => t.remove(), 3000);
   }
-  function modal({ title, body, buttons, wide }) {
+  function modal({ title, body, buttons, wide, stack }) {
     return new Promise((resolve) => {
       const close = (v) => { ov.remove(); resolve(v); };
       const ov = h('div', { class: 'overlay', onclick: (e) => { if (e.target === ov) close(null); } },
         h('div', { class: 'modal' + (wide ? ' wide' : '') },
           title ? h('div', { class: 'modal-title' }, title) : null,
           h('div', { class: 'modal-body' }, body),
-          h('div', { class: 'modal-btns' }, (buttons || [{ text: '확인', value: true, primary: true }]).map((b) =>
+          h('div', { class: 'modal-btns' + (stack ? ' stack' : '') }, (buttons || [{ text: '확인', value: true, primary: true }]).map((b) =>
             h('button', { class: 'btn ' + (b.primary ? 'primary' : b.danger ? 'danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.text)))));
       document.body.appendChild(ov);
       const f = ov.querySelector('input,textarea'); if (f) setTimeout(() => f.focus(), 50);
