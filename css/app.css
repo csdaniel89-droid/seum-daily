@@ -216,6 +216,9 @@ textarea.inp { resize: vertical; line-height: 1.5; }
 .modal-btns .btn { flex: 1; }
 .modal-btns.stack { flex-direction: column; }
 .modal-btns.stack .btn { white-space: normal; }
+.modal-btns .modal-link { flex: none; align-self: center; font-size: 13px; color: var(--muted); text-decoration: underline; padding: 6px; }
+.warn-box { background: var(--no-l); color: var(--no); border-radius: 10px; padding: 10px 12px; font-weight: 600; white-space: pre-line; }
+.info-box { white-space: pre-line; }
 .loading { position: fixed; inset: 0; z-index: 400; background: rgba(255, 255, 255, .7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .spinner { width: 38px; height: 38px; border: 4px solid var(--brand-l); border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
 .loading-text { font-weight: 700; color: var(--brand-d); }

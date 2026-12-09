@@ -300,6 +300,19 @@
       F.changed();
     };
     const sameDateDoc = async (v) => (f.oncePerDay ? (await API.docs({ site: siteId, type, from: v, to: v })).find((x) => x.id !== doc.id) : null);
+    // 저장 안 한 내용이 있을 때 묻기: 저장 후 ○○ / 저장하지 않고 ○○ / 취소
+    const askUnsaved = (title, label, extra) => modal({
+      title, stack: true,
+      body: h('div', { class: 'warn-box' }, '⚠ 저장하지 않은 내용이 있습니다.\n저장하지 않고 이동하면 지금 입력한 내용은 지워집니다.'),
+      buttons: [
+        { text: `저장 후 ${label}`, value: 'save', primary: true },
+        { text: `저장하지 않고 ${label}`, value: 'discard', cls: 'danger-o' },
+        { text: '취소', value: null },
+        extra || null,
+      ].filter(Boolean),
+    });
+    const discard = () => { clearTimeout(tmr); try { localStorage.removeItem(dkey); } catch (e) {} dirty = false; };
+    // 날짜 바꾸기: 지금 서류는 그대로 두고 그 날짜 서류를 열거나 새로 작성 (덮어쓰기 방지)
     const dateInp = h('input', {
       type: 'date', class: 'inp date', value: doc.doc_date,
       onchange: async (e) => {
@@ -308,30 +321,21 @@
         if (!v || v === cur) return;
         try {
           const ex = await sameDateDoc(v);
-          if (!doc.id) {
-            // 아직 한 번도 저장 안 한 새 서류 → 이 서류의 날짜만 바꿈
-            if (ex) {
-              if (await confirmBox(`${D.short(v)} ${f.name}가 이미 있습니다.\n그 서류를 열까요?${dirty ? '\n(지금 입력하던 내용은 이 휴대폰에 임시저장됩니다)' : ''}`, '열기')) { dirty = false; go(`#/edit/${siteId}/${type}/${ex.id}`); }
-              return;
-            }
-            setDate(v); return;
-          }
-          // 이미 저장한 서류 → 기본은 '그 날짜 서류로 이동' (이 서류는 그대로 보존)
-          const choice = await modal({
+          const target = ex ? `#/edit/${siteId}/${type}/${ex.id}` : `#/edit/${siteId}/${type}/new?date=${v}`;
+          const label = `${D.short(v)} ${ex ? '서류 열기' : '새로 작성'}`;
+          const moveBtn = ex ? null : { text: `날짜를 잘못 넣었나요? 이 서류의 날짜를 ${D.short(v)}로 바꾸기`, value: 'move', link: true };
+          let c;
+          if (dirty) c = await askUnsaved(`${D.short(v)}로 날짜 변경`, label, moveBtn);
+          else if (!doc.id) c = 'go'; // 아무것도 안 적은 새 서류 → 바로 이동
+          else c = await modal({
             title: `${D.short(v)}로 날짜 변경`, stack: true,
-            body: h('div', { class: 'pre' }, `지금 서류(${D.short(cur)})는 그대로 두고 ${D.short(v)} ${f.name}를 ${ex ? '엽니다' : '새로 작성합니다'}.` + (dirty ? '\n저장하지 않은 내용은 먼저 저장합니다.' : '')),
-            buttons: [
-              { text: dirty ? `저장하고 ${D.short(v)}로 이동` : `${D.short(v)} ${ex ? '서류 열기' : '새로 작성'}`, value: 'go', primary: true },
-              ex ? null : { text: `이 서류의 날짜를 ${D.short(v)}로 옮기기 (날짜를 잘못 넣었을 때)`, value: 'move' },
-              { text: '취소', value: null },
-            ].filter(Boolean),
+            body: h('div', { class: 'info-box' }, `지금 서류(${D.short(cur)})는 저장되어 있습니다.\n${D.short(v)} ${f.name}를 ${ex ? '엽니다' : '새로 작성합니다'}.`),
+            buttons: [{ text: label, value: 'go', primary: true }, { text: '취소', value: null }, moveBtn].filter(Boolean),
           });
-          if (choice === 'go') {
-            if (dirty && !(await save(false))) return;
-            dirty = false; go(ex ? `#/edit/${siteId}/${type}/${ex.id}` : `#/edit/${siteId}/${type}/new?date=${v}`);
-          } else if (choice === 'move') {
-            setDate(v); toast(`날짜를 ${D.short(v)}로 바꿨습니다. [저장]을 눌러야 반영됩니다`);
-          }
+          if (c === 'save') { if (!(await save(false))) return; go(target); }
+          else if (c === 'discard') { discard(); go(target); }
+          else if (c === 'go') { dirty = false; go(target); }
+          else if (c === 'move') { setDate(v); toast(`날짜를 ${D.short(v)}로 바꿨습니다. [저장]을 눌러야 반영됩니다`); }
         } catch (err) { toast(err.message || String(err), 'err'); }
       },
     });
@@ -372,7 +376,12 @@
       try { await busy('삭제 중…', () => API.deleteDoc(doc.id)); clearTimeout(tmr); localStorage.removeItem(dkey); toast('삭제했습니다'); dirty = false; go(`#/site/${siteId}?date=${doc.doc_date}`); } catch (e) {}
     }
     const back = async () => {
-      if (dirty && !(await confirmBox('저장하지 않은 내용이 있습니다.\n그래도 나갈까요? (이 기기에 임시저장은 되어 있습니다)', '나가기'))) return;
+      if (dirty) {
+        const c = await askUnsaved('나가기', '나가기');
+        if (c === 'save') { if (!(await save(false))) return; }
+        else if (c === 'discard') discard();
+        else return;
+      }
       dirty = false; go(`#/site/${siteId}?date=${doc.doc_date}`);
     };
     window.onbeforeunload = () => (dirty ? '저장하지 않은 내용이 있습니다' : undefined);

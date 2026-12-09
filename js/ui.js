@@ -45,7 +45,7 @@
           title ? h('div', { class: 'modal-title' }, title) : null,
           h('div', { class: 'modal-body' }, body),
           h('div', { class: 'modal-btns' + (stack ? ' stack' : '') }, (buttons || [{ text: '확인', value: true, primary: true }]).map((b) =>
-            h('button', { class: 'btn ' + (b.primary ? 'primary' : b.danger ? 'danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.text)))));
+            h('button', { class: b.link ? 'linkbtn modal-link' : 'btn ' + (b.primary ? 'primary' : b.danger ? 'danger' : '') + (b.cls ? ' ' + b.cls : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.text)))));
       document.body.appendChild(ov);
       const f = ov.querySelector('input,textarea'); if (f) setTimeout(() => f.focus(), 50);
     });
